@@ -35,3 +35,12 @@ end, { desc = 'Toggle [U]ndotree' })
 
 -- Restart Neovim in place
 vim.keymap.set('n', '<leader>R', '<cmd>restart<CR>', { desc = '[R]estart Neovim' })
+
+-- Join lines without moving the cursor
+vim.keymap.set('n', 'J', 'mzJ`z', { desc = 'Join lines, keep cursor' })
+
+-- Keep the cursor centered when scrolling and jumping between search matches
+vim.keymap.set('n', '<C-d>', '<C-d>zz', { desc = 'Scroll down, centered' })
+vim.keymap.set('n', '<C-u>', '<C-u>zz', { desc = 'Scroll up, centered' })
+vim.keymap.set('n', 'n', 'nzzzv', { desc = 'Next search match, centered' })
+vim.keymap.set('n', 'N', 'Nzzzv', { desc = 'Previous search match, centered' })

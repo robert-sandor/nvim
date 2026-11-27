@@ -40,7 +40,10 @@ vim.lsp.config('*', { capabilities = MiniCompletion.get_lsp_capabilities() })
 require('mini.cmdline').setup({ autocorrect = { enable = false } })
 
 -- Notify
-require('mini.notify').setup()
+require('mini.notify').setup({
+  -- Show only the message, without level and time
+  content = { format = function(notif) return notif.msg end },
+})
 
 -- Git
 require('mini.diff').setup()
