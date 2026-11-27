@@ -1,5 +1,7 @@
 -- Icons
-require('mini.icons').setup()
+local MiniIcons = require('mini.icons')
+MiniIcons.setup()
+MiniIcons.tweak_lsp_kind('replace') -- show only the icon as completion kind
 
 -- Statusline
 local statusline = require('mini.statusline')
@@ -14,6 +16,21 @@ require('mini.surround').setup()
 
 -- Easily move selection up/down
 require('mini.move').setup()
+
+-- Completion (LSP with fuzzy matching, buffer keywords as fallback)
+require('mini.completion').setup({
+  delay = { completion = 50, info = 50, signature = 50 },
+  window = {
+    info = { border = 'rounded', width = 60 },
+    signature = { border = 'rounded' },
+  },
+})
+
+-- <CR> accepts the selected completion item, otherwise inserts a newline
+vim.keymap.set('i', '<CR>', function()
+  if vim.fn.pumvisible() == 1 and vim.fn.complete_info({ 'selected' }).selected ~= -1 then return '<C-y>' end
+  return '<CR>'
+end, { expr = true, desc = 'Accept completion or newline' })
 
 -- Notify
 require('mini.notify').setup()

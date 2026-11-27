@@ -1,3 +1,6 @@
+-- Advertise completion capabilities to all servers
+vim.lsp.config('*', { capabilities = MiniCompletion.get_lsp_capabilities() })
+
 -- Lua
 vim.lsp.enable('lua_ls')
 vim.lsp.enable('stylua')
