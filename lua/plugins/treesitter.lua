@@ -1,53 +1,42 @@
--- Update registry when installed or updated
-vim.api.nvim_create_autocmd('PackChanged', {
-  callback = function(ev)
-    local name = ev.data.spec.name
-    local kind = ev.data.kind
-    if kind ~= 'install' and kind ~= 'update' then return end
-
-    if name == 'nvim-treesitter' then
-      if not ev.data.active then vim.cmd.packadd('nvim-treesitter') end
-      vim.cmd('TSUpdate')
-      return
-    end
-  end,
-})
-
 local ts = require('nvim-treesitter')
-ts.install({ 'bash', 'diff', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' })
+
+-- Installing parsers needs the tree-sitter CLI and a C compiler. Without them only already installed and bundled parsers are used.
+local can_install = vim.fn.executable('tree-sitter') == 1
+  and (vim.fn.executable('cc') == 1 or vim.fn.executable('gcc') == 1 or vim.fn.executable('clang') == 1)
+
+if can_install then
+  ts.install({ 'bash', 'diff', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' })
+end
 
 local function ts_try_attach(buf, language)
-  -- Exit if language is not available
-  if not vim.treesitter.language.add(language) then return end
-  vim.treesitter.start(buf, language)
+  -- Exit quietly if the parser is missing or fails to start
+  if not pcall(vim.treesitter.start, buf, language) then return end
 
   -- Enable TS-based indentation
   if vim.treesitter.query.get(language, 'indents') ~= nil then
-    vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+    vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
   end
 end
 
-local available_parsers = ts.get_available()
+local available_parsers -- computed on first need
 vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('custom-treesitter', { clear = true }),
   callback = function(args)
     local buf, language = args.buf, vim.treesitter.language.get_lang(args.match)
     if not language then return end
 
-    local ts = require('nvim-treesitter')
-
-    -- if parser is installed, try to attach
-    if vim.tbl_contains(ts.get_installed('parsers'), language) then
+    -- Parser already available (installed or bundled with Neovim)
+    local ok, added = pcall(vim.treesitter.language.add, language)
+    if ok and added then
       ts_try_attach(buf, language)
       return
     end
 
-    -- if parser is not installed, install and then try to attach
+    -- Otherwise install it if possible, then attach
+    if not can_install then return end
+    available_parsers = available_parsers or ts.get_available()
     if vim.tbl_contains(available_parsers, language) then
       ts.install(language):await(function() ts_try_attach(buf, language) end)
-      return
     end
-
-    -- try to attach just in case
-    ts_try_attach(buf, language)
   end,
 })

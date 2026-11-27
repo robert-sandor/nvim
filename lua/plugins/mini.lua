@@ -18,7 +18,8 @@ require('mini.surround').setup()
 require('mini.move').setup()
 
 -- Completion (LSP with fuzzy matching, buffer keywords as fallback)
-require('mini.completion').setup({
+local MiniCompletion = require('mini.completion')
+MiniCompletion.setup({
   delay = { completion = 50, info = 50, signature = 50 },
   window = {
     info = { border = 'rounded', width = 60 },
@@ -32,6 +33,12 @@ vim.keymap.set('i', '<CR>', function()
   return '<CR>'
 end, { expr = true, desc = 'Accept completion or newline' })
 
+-- Advertise completion capabilities to all servers
+vim.lsp.config('*', { capabilities = MiniCompletion.get_lsp_capabilities() })
+
+-- Command line autocompletion (autocorrect off: don't rewrite typed commands)
+require('mini.cmdline').setup({ autocorrect = { enable = false } })
+
 -- Notify
 require('mini.notify').setup()
 
@@ -39,12 +46,17 @@ require('mini.notify').setup()
 require('mini.diff').setup()
 require('mini.git').setup()
 
--- Picker
+-- Picker (mini.extra adds more pickers, e.g. diagnostic and keymaps)
 require('mini.pick').setup()
+require('mini.extra').setup()
 
 vim.keymap.set('n', '<leader>f', '<cmd>Pick files<CR>', { desc = 'Open [F]ile picker' })
 vim.keymap.set('n', '<leader>b', '<cmd>Pick buffers<CR>', { desc = 'Open [B]uffer picker' })
 vim.keymap.set('n', '<leader>/', '<cmd>Pick grep_live<CR>', { desc = '[/] Global search in workspace' })
+vim.keymap.set('n', '<leader>w', "<cmd>Pick grep pattern='<cword>'<CR>", { desc = 'Search [W]ord under cursor' })
+vim.keymap.set('n', '<leader>h', '<cmd>Pick help<CR>', { desc = 'Search [H]elp' })
+vim.keymap.set('n', '<leader>k', '<cmd>Pick keymaps<CR>', { desc = 'Search [K]eymaps' })
+vim.keymap.set('n', '<leader>x', '<cmd>Pick diagnostic<CR>', { desc = 'Search diagnostics' })
 
 -- File manager
 require('mini.files').setup({

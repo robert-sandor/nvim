@@ -4,5 +4,6 @@ vim.loader.enable() -- Experimental: Enables compiled lua module loading for fas
 require('options')
 require('keymap')
 require('autocmds')
+require('commands')
 require('plugins')
 require('lsp')
