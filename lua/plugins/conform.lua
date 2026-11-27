@@ -1,5 +1,7 @@
 require('conform').setup({
-  format_on_save = { timeout_ms = 500 },
+  -- quiet: no warnings on save when a formatter is not installed (e.g. on servers);
+  -- <leader>= still reports missing formatters and errors
+  format_on_save = { timeout_ms = 500, quiet = true },
   default_format_opts = { lsp_format = 'fallback' },
   formatters_by_ft = {
     bash = { 'shfmt' },
